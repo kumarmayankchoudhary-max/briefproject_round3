@@ -1,0 +1,317 @@
+{
+ "set": "all",
+ "requests": 34,
+ "rulesQuoteVerification": "151/151 (100%) (rules points verify by construction)",
+ "trustGateFixtures": "6/6 correct (authored fixtures, not a model pass rate)",
+ "statedPoints": 104,
+ "falseStated": "1/104 (1%)",
+ "falseStatedBreakdown": {
+  "notStated": 0,
+  "wrongSlot": 0,
+  "unlabelled": 1
+ },
+ "statedRecall": "96/112 (85.7%)",
+ "unclearRecall": "42/42 (100%)",
+ "p1GapRecall": "95/97 (97.9%)",
+ "extraP1Missing": 8,
+ "requestsOverFiveP1": 0,
+ "bannerOnMixedLanguage": "3/3",
+ "autoAcceptedPoints": 0,
+ "perRequest": [
+  {
+   "id": "S01",
+   "set": "spot",
+   "stated": 5,
+   "falseStated": 0,
+   "p1": "2/2",
+   "extraP1": 0
+  },
+  {
+   "id": "S02",
+   "set": "spot",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "2/2",
+   "extraP1": 0
+  },
+  {
+   "id": "S03",
+   "set": "spot",
+   "stated": 7,
+   "falseStated": 0,
+   "p1": "2/2",
+   "extraP1": 0
+  },
+  {
+   "id": "S04",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "S05",
+   "set": "spot",
+   "stated": 7,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 0
+  },
+  {
+   "id": "S06",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S07",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S08",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S09",
+   "set": "spot",
+   "stated": 5,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "S10",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 1
+  },
+  {
+   "id": "S11",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S12",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S13",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S14",
+   "set": "spot",
+   "stated": 2,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "S15",
+   "set": "spot",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "R01",
+   "set": "regression",
+   "stated": 8,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 0
+  },
+  {
+   "id": "R02",
+   "set": "regression",
+   "stated": 3,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 1
+  },
+  {
+   "id": "R03",
+   "set": "regression",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 0
+  },
+  {
+   "id": "R04",
+   "set": "regression",
+   "stated": 2,
+   "falseStated": 0,
+   "p1": "2/2",
+   "extraP1": 1
+  },
+  {
+   "id": "R05",
+   "set": "regression",
+   "stated": 2,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 1
+  },
+  {
+   "id": "R06",
+   "set": "regression",
+   "stated": 3,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 3
+  },
+  {
+   "id": "R07",
+   "set": "regression",
+   "stated": 0,
+   "falseStated": 0,
+   "p1": "5/5",
+   "extraP1": 0
+  },
+  {
+   "id": "R08",
+   "set": "regression",
+   "stated": 6,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "R09",
+   "set": "regression",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 1
+  },
+  {
+   "id": "R10",
+   "set": "regression",
+   "stated": 1,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "R11",
+   "set": "regression",
+   "stated": 3,
+   "falseStated": 0,
+   "p1": "4/4",
+   "extraP1": 0
+  },
+  {
+   "id": "R12",
+   "set": "regression",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "0/1",
+   "extraP1": 0
+  },
+  {
+   "id": "R13",
+   "set": "regression",
+   "stated": 3,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "R14",
+   "set": "regression",
+   "stated": 2,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "R15",
+   "set": "regression",
+   "stated": 7,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "R16",
+   "set": "regression",
+   "stated": 1,
+   "falseStated": 1,
+   "p1": "4/5",
+   "extraP1": 0
+  },
+  {
+   "id": "R17",
+   "set": "regression",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "H01",
+   "set": "heldout",
+   "stated": 3,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "H02",
+   "set": "heldout",
+   "stated": 5,
+   "falseStated": 0,
+   "p1": "2/2",
+   "extraP1": 0
+  }
+ ],
+ "falseStatedDetail": [
+  "R16 [unlabelled] “website” -> scope"
+ ],
+ "missedDetail": [
+  "S01 stated missed: “home, gallery, about, pricing, contact”",
+  "S02 stated missed: “book a spot”",
+  "S03 stated missed: “Priya, will approve all designs”",
+  "S05 stated missed: “weekly report by email”",
+  "S10 stated missed: “about 40 products”",
+  "S12 stated missed: “Pages: home, doctors, contact”",
+  "R02 stated missed: “Payments via Razorpay”",
+  "R03 stated missed: “Theme: retro”",
+  "R04 stated missed: “4 blog articles”",
+  "R05 stated missed: “fix the checkout bug”",
+  "R06 stated missed: “a dashboard”",
+  "R06 stated missed: “filters for date and product”",
+  "R06 stated missed: “will share access”",
+  "R09 stated missed: “booking”",
+  "R09 stated missed: “will provide all copy and photos”",
+  "R12 P1 gap missed: features",
+  "R14 stated missed: “newsletter”",
+  "R16 P1 gap missed: scope"
+ ]
+}
