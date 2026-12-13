@@ -1,22 +1,21 @@
 # BriefReady
 
+[![Tests](https://github.com/kumarmayankchoudhary-max/briefproject_round3/actions/workflows/test.yml/badge.svg)](https://github.com/kumarmayankchoudhary-max/briefproject_round3/actions/workflows/test.yml)
+[![Live Demo](https://img.shields.io/badge/Vercel-Live%20Demo-black?logo=vercel)](https://briefprojectround3.vercel.app)
+[![API Health](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fbriefprojectround3.vercel.app%2Fapi%2Fhealth&query=%24.ok&label=api%2Fhealth&color=brightgreen)](https://briefprojectround3.vercel.app/api/health)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 **Live demo:** https://briefprojectround3.vercel.app — **One pasted client request in. An honest, editable brief out.**
 
-## What is in this release (v0.4.1, Round 3)
-- **Client-reply loop:** paste the client's answers; new points are checked like the originals, start Proposed, and a "what changed" panel shows slots that moved.
-- **cleanPaste:** strips email headers (top block only), quoted replies, contact-style signatures and chat timestamps, and names what it removed. Subject lines are kept.
-- **Question sheet and exports:** plain-language tick-box sheet; brief and sheet download as Markdown or print to PDF; request-type picker.
-- **Reliability:** `npm test` runs every `tests/*.test.js` and an eval gate. Counts, results and everything still open are in [docs/ROUND3.md](docs/ROUND3.md). The AI path has never been run against the real model.
+**Who is this for?** Freelance developers, small agencies, and project managers who receive messy emails or chat messages from clients and need a grounded, editable project brief plus clear follow-up questions before quoting or building.
 
-**New here?** Read [docs/USAGE.md](docs/USAGE.md) for how to use, run, test, evaluate and change this repo.
+![BriefReady UI preview](docs/preview.png)
 
-## What it does / Try it
-1. Open https://briefprojectround3.vercel.app (or run `npm start` locally at `http://localhost:3000`).
+## What it does
+1. Open https://briefprojectround3.vercel.app (or run `npm start` locally).
 2. Click **Load example** (or paste any messy client email/chat) and press **Review request**.
-3. Inspect every extracted point alongside its exact quote, accept or edit what belongs, and copy the checklist, draft brief, or P1 client questions.
+3. Inspect every extracted point alongside its exact quote, accept or edit what belongs, and export the checklist, draft brief, or client question sheet.
 4. Default mode runs 100% in your browser with zero uploads; optional AI mode (when `ANTHROPIC_API_KEY` is set) routes through the same quote-verification trust gate.
-
-CodeCrafters India 2026, Round 3 entry. Team **Git Happens** (solo: Mayank Kumar Choudhary).
 
 ## The rule
 
@@ -24,13 +23,22 @@ Nothing appears as fact unless the client's own words say so.
 
 | Label | Meaning |
 | --- | --- |
-| STATED | Said explicitly and specifically, with the client's quote. **Not client-approved.** |
-| UNCLEAR | Something was said but cannot be acted on ("simple", "ASAP", "Budget is flexible"). |
-| MISSING | A decision the request never settles. Computed from a fixed list of 12 decision slots. |
+| `STATED` | Said explicitly and specifically, with the client's quote. **Not client-approved.** |
+| `UNCLEAR` | Something was said but cannot be acted on ("simple", "ASAP", "Budget is flexible"). |
+| `MISSING` | A decision the request never settles. Computed from a fixed list of 12 decision slots. |
 
-Every brief line carries one tag: `client-stated`, `your edit` or `to confirm`. Edits and assumptions can never be tagged `client-stated`.
+Every brief line carries one tag: `client-stated`, `your edit`, or `to confirm`. Edits and assumptions can never be tagged `client-stated`.
 
-## Project layout
+## What is in v0.4.1 (Round 3)
+- **Client-reply loop:** paste the client's answers; new points are checked like the originals, start Proposed, and a "what changed" panel shows slots that moved.
+- **`cleanPaste`:** strips email headers (top block only), quoted replies, contact-style signatures, and chat timestamps, and names what it removed. Subject lines are kept.
+- **Question sheet and exports:** plain-language tick-box sheet; brief and sheet download as Markdown or print to PDF; request-type picker.
+- **Reliability & safety:** `npm test` runs `tests/*.test.js` and `eval/gate.js`. Counts and open items are in [docs/ROUND3.md](docs/ROUND3.md). **Note:** the optional AI path has not yet been run against a live Anthropic model (`ANTHROPIC_API_KEY` required).
+
+**New here?** Read [docs/USAGE.md](docs/USAGE.md) for a walkthrough of every step, or see [CHANGELOG.md](CHANGELOG.md) for release history.
+
+<details>
+<summary><strong>Project layout</strong></summary>
 
 ```
 public/            FRONTEND (static, no build step)
@@ -43,97 +51,84 @@ api/               BACKEND (Vercel serverless functions, no dependencies)
   health.js        GET  /api/health   -> { ok, ai } so the page knows whether to offer AI mode
 lib/
   propose.js       prompt, strict schema validation, quote verification, provider call, retry
-  ratelimit.js     per-IP counter (memory, or Upstash Redis if configured)
+  ratelimit.js     per-IP and daily spending-cap counters (memory, or Upstash Redis if configured)
 vercel.json        output directory, function timeout, security headers incl. CSP
 .env.example       environment variables
 tests/             logic, api, round3, hygiene, provider-error (npm test runs tests/*.test.js)
-eval/              gate.js (CI thresholds), live.js (real-model run, needs a key), golden set (see docs/EVALUATION.md), evaluation harness, tester-log tooling
-docs/              ROUND3.md (release notes, counts, open items), Round 2 PDF (historical archive), evaluation notes, submission notes
+eval/              gate.js (CI thresholds), live.js (real-model run, needs a key), golden set (see docs/EVALUATION.md)
+docs/              ROUND3.md, EVALUATION.md, USAGE.md, SUBMISSION.md, Round 2 PDF
 ```
 
-## Deploy to Vercel
+</details>
 
-1. Push this repository to GitHub.
-2. On vercel.com choose **Add New, Project**, import the repository.
-3. Framework preset: **Other**. Leave Build Command empty. `vercel.json` already sets the output directory to `public`.
-4. Under **Environment Variables** add `ANTHROPIC_API_KEY` (optional: `ANTHROPIC_MODEL`, `AI_RATE_LIMIT`, `AI_RATE_WINDOW_SEC`, `AI_TIMEOUT_MS`, and `UPSTASH_REDIS_REST_URL` plus `UPSTASH_REDIS_REST_TOKEN`; see `.env.example`).
-5. Press **Deploy**. Put the resulting `https://<project>.vercel.app` link in your submission.
+<details>
+<summary><strong>Run locally</strong></summary>
 
-Without `ANTHROPIC_API_KEY` the site still works fully in rules-only mode and the AI option stays hidden.
-
-Before you enable AI mode:
-- Set a **spending cap** at the model provider.
-- Check the model ID in the provider's documentation (`ANTHROPIC_MODEL`, default `claude-haiku-5-5`).
-- Add a **Vercel WAF rate-limit rule** for `/api/propose`. The built-in counter is per serverless instance, so it is a best-effort guard unless you set the Upstash variables.
-
-CLI alternative: `npx vercel` for a preview, `npx vercel --prod` for production.
-
-## Run locally
+Requires Node 18 or newer. Zero runtime dependencies (`npm install` is not required).
 
 ```bash
 npm start      # static frontend only (rules-only mode): http://localhost:3000
 npm run dev    # frontend + API through the Vercel CLI; put your key in .env.local
-npm test       # automated tests (count and results: docs/ROUND3.md)
-npm run eval   # golden-set evaluation (32 requests)
+npm test       # unit/integration tests + eval gate
+npm run eval   # golden-set evaluation metrics
 ```
 
-## How it works
+</details>
 
-1. **Scan.** Regex rules in the browser find deliverables, features, dates, budgets, platforms, responsibilities and vague terms.
-2. **Opt-in AI.** If the user ticks the box, the page sends the text to `/api/propose`, which asks the model for points as strict JSON, each with an exact quote, a slot and a polarity. The server drops any point whose quote is not in the text and discards invalid output.
-3. **Verify (trust gate).** The browser checks every point again. Quotes not found are dropped and counted ("1 proposed point dropped: the quote is not in your text").
-4. **Cue check.** Negation, hedges, conditions, past projects, third parties and instruction-like text stop a point from being STATED. A model polarity other than `requested` does the same.
-5. **Review.** Every point starts as Proposed. The user accepts, edits or deletes. Relabelling to STATED needs a phrase found in the original, otherwise the point becomes "User assumption, to confirm".
-6. **Generate.** The checklist, brief and questions are assembled by code from accepted points only. At most five P1 questions.
+<details>
+<summary><strong>Deploy to Vercel</strong></summary>
 
-Failure behaviour: bad JSON, timeout (10 s, no retry), 429 or 5xx (one retry), rate limit, missing key, or a network error all end in the banner "The AI step did not run (reason). This is the rules-only review." and the rules-only points stay on screen.
+1. Push this repository to GitHub.
+2. On vercel.com choose **Add New → Project**, import the repository.
+3. Framework preset: **Other**. Leave Build Command empty (`vercel.json` already sets `outputDirectory` to `public`).
+4. Optional AI mode: under **Environment Variables**, add `ANTHROPIC_API_KEY` (and optionally `ANTHROPIC_MODEL`, `AI_RATE_LIMIT`, `AI_RATE_WINDOW_SEC`, `AI_DAILY_LIMIT`, `AI_MAX_TOKENS`, `AI_TIMEOUT_MS`, `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` — see [`.env.example`](.env.example)).
+5. Press **Deploy**.
 
-## API
+Without `ANTHROPIC_API_KEY`, the site runs in rules-only mode and hides the AI option.
 
-`POST /api/propose` with `{ "text": string, "acknowledged"?: boolean }`
+Before enabling AI mode:
+- Set a **spending cap** at the model provider, and configure `AI_DAILY_LIMIT` (default `200` requests/day per instance) + `AI_MAX_TOKENS` (capped at `3500`).
+- Verify the model ID in the provider's documentation (`ANTHROPIC_MODEL`, default `claude-haiku-5-5`).
+- Add a **Vercel WAF rate-limit rule** for `/api/propose`.
+
+CLI alternative: `npx vercel` for a preview, `npx vercel --prod` for production.
+
+</details>
+
+<details>
+<summary><strong>How it works &amp; API reference</strong></summary>
+
+1. **Scan.** Regex rules in the browser find deliverables, features, dates, budgets, platforms, responsibilities, and vague terms.
+2. **Opt-in AI.** If enabled and ticked, the page sends the text to `/api/propose`, which asks the model for points as strict JSON (`quote`, `slot`, `polarity`). The server drops any point whose quote is not in the text.
+3. **Verify (trust gate).** The browser checks every point again and drops unverified quotes.
+4. **Cue check.** Negation, hedges, conditions, past projects, third parties, sarcasm/hyperbole, and instruction-like text stop a point from being `STATED`.
+5. **Review & generate.** Every point starts as Proposed; checklists, briefs, and questions are built only from accepted points.
+
+### `POST /api/propose`
+Request body: `{ "text": string, "acknowledged"?: boolean }`
 
 | Status | Body | When |
 | --- | --- | --- |
-| 200 | `{ points, dropped, invalid, model }` | success; `points` carry `quote, at, label, slot, polarity` |
-| 400 | `{ error: "empty" \| "too_long" }` | blank text or over 6,000 characters |
-| 422 | `{ error: "sensitive_data" }` | email, phone-like or key-like text without `acknowledged: true` |
-| 429 | `{ error: "rate_limited", fallback: true }` | per-IP limit reached |
-| 502 / 504 | `{ error: "bad_output" \| "provider_error" \| "timeout", fallback: true }` | provider problems |
-| 503 | `{ error: "ai_unconfigured", fallback: true }` | no API key |
+| `200` | `{ points, dropped, invalid, model }` | success; `points` carry `quote, at, label, slot, polarity` |
+| `400` | `{ error: "empty" \| "too_long" }` | blank text or over 6,000 characters |
+| `422` | `{ error: "sensitive_data" }` | email, phone-like or key-like text without `acknowledged: true` |
+| `429` | `{ error: "rate_limited" \| "spending_cap_reached", fallback: true }` | per-IP or daily cap reached |
+| `502` / `504` | `{ error: "bad_output" \| "provider_error" \| "invalid_model" \| "timeout", fallback: true }` | provider problems |
+| `503` | `{ error: "ai_unconfigured", fallback: true }` | no API key |
 
-The route is stateless. It never stores or logs request text or model output (a test checks this) and replies with `Cache-Control: no-store`.
+The route is stateless, never logs request text or model output, and replies with `Cache-Control: no-store`.
 
-## Privacy and security
+</details>
 
-- No accounts, no database, no analytics, no cookies, no browser storage.
-- Rules-only mode sends nothing. AI mode is opt-in, names its provider on screen, and warns before sending text that looks like an email, phone number or key.
-- `vercel.json` sets a Content-Security-Policy (same-origin scripts and connections only), `nosniff`, `no-referrer`, a Permissions-Policy and `X-Frame-Options: DENY`. The frontend has no inline event handlers.
-- Pasted text is always escaped before display. The model is told the request is untrusted data; its output is schema-validated and quote-verified; it has no tools.
-- The provider controls its own retention. Check its current terms before enabling AI mode.
+## Privacy, security & contributing
+- **Zero persistence:** no accounts, no database, no analytics, no cookies, no browser storage.
+- **Strict CSP:** same-origin scripts/styles/connections, `nosniff`, `no-referrer`, `X-Frame-Options: DENY`, and no inline handlers.
+- See [SECURITY.md](SECURITY.md) for vulnerability reporting and threat model, [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community standards.
 
-## Tests and evaluation
+## Known limitations & disclosures
+- English only; regex rules miss phrasings outside the patterns (`"Payments via Razorpay"`, `"4 blog articles"`).
+- **Sarcasm / tone:** obvious hyperbolic phrases (`"Sure, build us Facebook..."`) are flagged as unclear, though subtler sarcasm can still be missed.
+- **Live AI evaluation:** `npm run eval:live` has not yet been run against a live Anthropic API key, so live AI quote-pass rate is unmeasured.
+- **AI disclosure:** Round 2/3 code, tests, and synthetic golden requests were drafted with AI coding assistance and reviewed by the maintainer; sample requests contain no real client data.
 
-```bash
-npm test
-npm run eval
-```
-
-automated tests (count and results: docs/ROUND3.md): frontend logic run in a Node `vm` (quote faithfulness, trust gate, cues, provenance, 13 edge and injection cases, false-positive and UI guards, AI points through the gate, privacy checks, frontend/backend parity) and backend tests with a **mocked provider** (validation, retries, timeout, invalid model error, rate limit, sensitive data including `sk-ant-api03-`/`sk-proj-`, injection, no logging of text). **The AI path has never been run against the real model**, so its quality and quote-pass rate are unmeasured.
-
-`npm run eval` runs the rules engine over labelled synthetic requests (15 spot, 7 original regression `R01`–`R07`, and 10 unseen regression `R08`–`R17`). Numbers, caveats and what is not measured: [`docs/EVALUATION.md`](docs/EVALUATION.md). Full Round 2 document (screens, threat model, risk register, demo script; still reflects earlier 46-test / 22-request counts): [`docs/BriefReady_Round2_Archive.pdf (historical Round 2 snapshot, not regenerated for Round 3)`](docs/BriefReady_Round2_Archive.pdf (historical Round 2 snapshot, not regenerated for Round 3)).
-
-## Disclosures
-
-- **AI tools:** this Round 2 build, including code, tests and the golden set, was written with Claude (Anthropic) as a coding assistant; the author reviews and owns the result. The product's optional AI mode calls Anthropic's API.
-- Sample requests are written by the team and contain no real client data.
-- No dependencies at runtime. Dev tooling is the Node built-in test runner.
-
-## Known limitations
-
-- English only; regex rules miss phrasings they do not know (`"Payments via Razorpay"`, `"4 blog articles"`).
-- **Sarcasm / tone:** `"Sure, build us Facebook for ₹5,000 by tomorrow"` is treated literally and tagged `STATED`.
-- **Quotes split across sentences:** `"We need a website. It should have a blog."` does not merge across the period into a single quote.
-- **Mixed-language cues:** English nouns inside Hinglish (`R16`) can still be marked STATED. Third-party recommendations (`R13`, `H01`, `H02`) are caught by a fixed cue list (co-founder, friend, developer, agency and similar) that is not exhaustive.
-- Evaluation set has 32 synthetic requests (17 regression, 15 spot) and one labeller; no tester sessions yet, so no usability numbers are claimed. Full list in [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
-
-MIT licence. Draft for your review. Not a contract or legal advice.
+MIT licence ([LICENSE](LICENSE)). Draft for your review. Not a contract or legal advice.

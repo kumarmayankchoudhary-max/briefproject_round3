@@ -162,3 +162,23 @@ test('failure: 404 model not found -> 502 invalid_model with fallback (not retri
   assert.equal(r.body.fallback, true);
   assert.equal(f.calls.length, 1);
 });
+
+test('spending cap: AI_DAILY_LIMIT and AI_MAX_TOKENS enforce programmatic budget bounds', async () => {
+  const f = mkFetch(modelReply({ points: [] }));
+  const h = makeHandler({ fetchImpl: f, env: { ...ENV, AI_DAILY_LIMIT: '1', AI_MAX_TOKENS: '1024' }, limiter: open() });
+  const r1 = await call(h);
+  assert.equal(r1.code, 200);
+  assert.equal(JSON.parse(f.calls[0].init.body).max_tokens, 1024);
+
+  const r2 = await call(h);
+  assert.equal(r2.code, 429);
+  assert.equal(r2.body.error, 'spending_cap_reached');
+  assert.equal(r2.body.fallback, true);
+  assert.equal(f.calls.length, 1);
+
+  const hZero = makeHandler({ fetchImpl: f, env: { ...ENV, AI_DAILY_LIMIT: '0' }, limiter: open() });
+  const r3 = await call(hZero);
+  assert.equal(r3.code, 429);
+  assert.equal(r3.body.error, 'spending_cap_reached');
+  assert.equal(f.calls.length, 1);
+});

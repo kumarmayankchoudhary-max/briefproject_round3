@@ -11,6 +11,11 @@ const DATE_OK = /\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\
   HDR = /^\s*(from|to|cc|bcc|sent|date|subject):\s*(.*)$/i,
   CONTACT = /[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s()-]{7,}\d|https?:\/\/|www\./i,
   hdrOk = (k, v) => (/^(?:sent|date)$/.test(k) ? v.length <= 60 && DATE_OK.test(v) && !PROSE.test(v) : k === "subject" ? true : ADDR_OK.test(v));
+/**
+ * Strips top-block email headers, quoted replies, contact signatures, and chat timestamps while keeping subject lines.
+ * @param {string} t - Raw pasted text.
+ * @returns {{ text: string, n: number, cats: string[] }} Cleaned text, removed line count, and category names.
+ */
 function cleanPaste(t) {
   const L = String(t).replace(/\r\n?/g, "\n").split("\n"),
     cats = [],
@@ -66,6 +71,10 @@ function cleanPaste(t) {
 const cleanNotice = (c) => "Removed " + c.n + " line" + (c.n === 1 ? "" : "s") + " of " + c.cats.join(", ") + " before review.";
 
 // 2. Client-reply loop. Core is DOM-free so it can be tested.
+/**
+ * Captures the current status (`stated`, `unclear`, `missing`, or `na`) for every decision slot.
+ * @returns {Record<string, string>} Slot status map.
+ */
 function snap() {
   const o = {};
   SL.forEach(([id]) => {
@@ -79,6 +88,11 @@ function snap() {
   });
   return o;
 }
+/**
+ * Cleans and scans a follow-up client reply, appends verified points as Proposed, and computes slot status diffs.
+ * @param {string} raw - Raw client reply text.
+ * @returns {{ diff?: object, err?: string }} Diff summary or validation error message.
+ */
 function replyCore(raw) {
   if (!S) return { err: "Review a request first." };
   const c = cleanPaste(raw),
@@ -159,6 +173,10 @@ function applyReply() {
 }
 
 // 3. Client-ready question sheet and exports.
+/**
+ * Builds up to 8 P1/P2 tick-box items for the client-ready question sheet.
+ * @returns {Array<{ q: string, o: string[] }>} Question items with optional choices.
+ */
 function sheetItems() {
   return qs()
     .filter((x) => x.pri <= 2)
@@ -187,6 +205,10 @@ function sheetHtml() {
         "<p class=\"m\">Your answer: ____________</p></li>").join("") + "</ol>"
     : "<p class=\"m\">No open questions, so nothing to send.</p>";
 }
+/**
+ * Exports the current checklist, brief, and open questions as a Markdown document.
+ * @returns {string} Markdown export content.
+ */
 function mdDoc() {
   const it = sheetItems(),
     v = (id) => ($(id) && $(id).value ? $(id).value : "").trim();
@@ -223,6 +245,10 @@ const RT = {
   design: ["Which items should be designed?", ["Logo", "Poster", "Social posts", "Other"], ["Print-ready files", "Editable source files", "Brand guide"]],
 };
 const RT0 = [SL[0][3], SL[0][4], SL[1][4]];
+/**
+ * Updates P1 scope/feature question wording and options based on the selected request type.
+ * @param {string} k - Request type (`"website"`, `"app"`, `"design"`, or `""`).
+ */
 function applyType(k) {
   const t = RT[k];
   SL[0][3] = t ? t[0] : RT0[0];

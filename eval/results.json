@@ -1,18 +1,18 @@
 {
  "set": "all",
- "requests": 34,
- "rulesQuoteVerification": "151/151 (100%) (rules points verify by construction)",
+ "requests": 38,
+ "rulesQuoteVerification": "166/166 (100%) (rules points verify by construction)",
  "trustGateFixtures": "6/6 correct (authored fixtures, not a model pass rate)",
- "statedPoints": 104,
- "falseStated": "1/104 (1%)",
+ "statedPoints": 117,
+ "falseStated": "1/117 (0.9%)",
  "falseStatedBreakdown": {
   "notStated": 0,
   "wrongSlot": 0,
   "unlabelled": 1
  },
- "statedRecall": "96/112 (85.7%)",
- "unclearRecall": "42/42 (100%)",
- "p1GapRecall": "95/97 (97.9%)",
+ "statedRecall": "108/122 (88.5%)",
+ "unclearRecall": "44/44 (100%)",
+ "p1GapRecall": "107/109 (98.2%)",
  "extraP1Missing": 8,
  "requestsOverFiveP1": 0,
  "bannerOnMixedLanguage": "3/3",
@@ -205,7 +205,7 @@
   {
    "id": "R09",
    "set": "regression",
-   "stated": 4,
+   "stated": 5,
    "falseStated": 0,
    "p1": "1/1",
    "extraP1": 1
@@ -245,7 +245,7 @@
   {
    "id": "R14",
    "set": "regression",
-   "stated": 2,
+   "stated": 3,
    "falseStated": 0,
    "p1": "3/3",
    "extraP1": 0
@@ -289,6 +289,38 @@
    "falseStated": 0,
    "p1": "2/2",
    "extraP1": 0
+  },
+  {
+   "id": "R18",
+   "set": "regression",
+   "stated": 0,
+   "falseStated": 0,
+   "p1": "5/5",
+   "extraP1": 0
+  },
+  {
+   "id": "R19",
+   "set": "regression",
+   "stated": 5,
+   "falseStated": 0,
+   "p1": "1/1",
+   "extraP1": 0
+  },
+  {
+   "id": "R20",
+   "set": "regression",
+   "stated": 4,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
+  },
+  {
+   "id": "H03",
+   "set": "heldout",
+   "stated": 2,
+   "falseStated": 0,
+   "p1": "3/3",
+   "extraP1": 0
   }
  ],
  "falseStatedDetail": [
@@ -308,10 +340,8 @@
   "R06 stated missed: “a dashboard”",
   "R06 stated missed: “filters for date and product”",
   "R06 stated missed: “will share access”",
-  "R09 stated missed: “booking”",
   "R09 stated missed: “will provide all copy and photos”",
   "R12 P1 gap missed: features",
-  "R14 stated missed: “newsletter”",
   "R16 P1 gap missed: scope"
  ]
 }

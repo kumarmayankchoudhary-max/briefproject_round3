@@ -1295,5 +1295,145 @@
       "na": [],
       "banner": false
     }
+  },
+  {
+    "id": "R18",
+    "set": "regression",
+    "kind": "sarcasm",
+    "text": "Sure, build us Facebook for Rs 5,000 by tomorrow.",
+    "expect": {
+      "stated": [],
+      "unclear": [
+        "Rs 5,000"
+      ],
+      "p1Missing": [
+        "scope",
+        "features",
+        "deadline",
+        "done",
+        "content"
+      ],
+      "excl": [],
+      "notStated": [
+        {
+          "q": "Rs 5,000",
+          "slot": "budget"
+        }
+      ],
+      "na": [],
+      "banner": false
+    }
+  },
+  {
+    "id": "R19",
+    "set": "regression",
+    "kind": "feature-list",
+    "text": "We need a website with booking and newsletter by 20 October. We'll send the text.",
+    "expect": {
+      "stated": [
+        {
+          "q": "website",
+          "slot": "scope"
+        },
+        {
+          "q": "booking",
+          "slot": "features"
+        },
+        {
+          "q": "newsletter",
+          "slot": "features"
+        },
+        {
+          "q": "by 20 October",
+          "slot": "deadline"
+        },
+        {
+          "q": "We'll send the text",
+          "slot": "content"
+        }
+      ],
+      "unclear": [],
+      "p1Missing": [
+        "done"
+      ],
+      "excl": [],
+      "notStated": [],
+      "na": [],
+      "banner": false
+    }
+  },
+  {
+    "id": "R20",
+    "set": "regression",
+    "kind": "exclusion",
+    "text": "We want a mobile app for our clinic, with a contact form. We do not need a blog. Final approval is with Dr. Rao.",
+    "expect": {
+      "stated": [
+        {
+          "q": "mobile app for our clinic",
+          "slot": "scope"
+        },
+        {
+          "q": "a contact form",
+          "slot": "features"
+        },
+        {
+          "q": "Final approval is with Dr. Rao",
+          "slot": "approver"
+        }
+      ],
+      "unclear": [],
+      "p1Missing": [
+        "deadline",
+        "done",
+        "content"
+      ],
+      "excl": [
+        "a blog"
+      ],
+      "notStated": [
+        {
+          "q": "a blog",
+          "slot": "features"
+        }
+      ],
+      "na": [],
+      "banner": false
+    }
+  },
+  {
+    "id": "H03",
+    "set": "heldout",
+    "kind": "third-party-platform",
+    "text": "My consultant recommended Shopify. We need an online store by 5 December.",
+    "expect": {
+      "stated": [
+        {
+          "q": "online store",
+          "slot": "scope"
+        },
+        {
+          "q": "by 5 December",
+          "slot": "deadline"
+        }
+      ],
+      "unclear": [
+        "Shopify"
+      ],
+      "p1Missing": [
+        "features",
+        "done",
+        "content"
+      ],
+      "excl": [],
+      "notStated": [
+        {
+          "q": "Shopify",
+          "slot": "platform"
+        }
+      ],
+      "na": [],
+      "banner": false
+    }
   }
 ]

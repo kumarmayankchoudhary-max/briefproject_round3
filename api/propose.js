@@ -12,8 +12,15 @@ function send(res, code, obj) {
 }
 const clientIp = (req) => String((req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || (req.socket && req.socket.remoteAddress) || 'unknown')).split(',')[0].trim();
 
-function makeHandler({ fetchImpl = globalThis.fetch, env = process.env, limiter } = {}) {
+/**
+ * Creates the Vercel serverless handler for `POST /api/propose` with rate and spending-cap guards.
+ * @param {{ fetchImpl?: Function, env?: Record<string, string|undefined>, limiter?: object, dailyLimiter?: object }} [deps] - Injectable dependencies for tests.
+ * @returns {Function} HTTP handler `(req, res) => Promise<void>`.
+ */
+function makeHandler({ fetchImpl = globalThis.fetch, env = process.env, limiter, dailyLimiter } = {}) {
   const lim = limiter || createLimiter({ max: Number(env.AI_RATE_LIMIT) || 10, windowMs: (Number(env.AI_RATE_WINDOW_SEC) || 600) * 1000, fetchImpl, env });
+  const dailyMax = env.AI_DAILY_LIMIT !== undefined && env.AI_DAILY_LIMIT !== '' ? Number(env.AI_DAILY_LIMIT) : 200;
+  const dailyLim = dailyLimiter || createLimiter({ max: dailyMax, windowMs: 86400000, fetchImpl, env });
   return async function handler(req, res) {
     if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return send(res, 405, { error: 'method_not_allowed' }); }
     const key = env.ANTHROPIC_API_KEY;
@@ -24,9 +31,10 @@ function makeHandler({ fetchImpl = globalThis.fetch, env = process.env, limiter 
     if (!text.trim()) return send(res, 400, { error: 'empty' });
     if (text.length > MAX_CHARS) return send(res, 400, { error: 'too_long', max: MAX_CHARS });
     if (SENSITIVE.test(text) && body.acknowledged !== true) return send(res, 422, { error: 'sensitive_data' });
+    if (!(dailyMax > 0) || !(await dailyLim.hit('__global_daily__')).ok) return send(res, 429, { error: 'spending_cap_reached', fallback: true });
     if (!(await lim.hit(clientIp(req))).ok) return send(res, 429, { error: 'rate_limited', fallback: true });
     try {
-      const out = await propose(text, { fetchImpl, key, model: env.ANTHROPIC_MODEL || 'claude-haiku-5-5', timeoutMs: Number(env.AI_TIMEOUT_MS) || 10000 });
+      const out = await propose(text, { fetchImpl, key, model: env.ANTHROPIC_MODEL || 'claude-haiku-5-5', timeoutMs: Number(env.AI_TIMEOUT_MS) || 10000, maxTokens: env.AI_MAX_TOKENS });
       return send(res, 200, { points: out.points, dropped: out.dropped, invalid: out.invalid, model: env.ANTHROPIC_MODEL || 'claude-haiku-5-5' });
     } catch (e) {
       // Only a short reason code is logged: never the request text or the model output.

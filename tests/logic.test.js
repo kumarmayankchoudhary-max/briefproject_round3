@@ -312,3 +312,18 @@ test('ui fixes: ungrounded assumptions skip quote/context, UNCLEAR has no Accept
   // Questions render in wrapping <textarea>.
   assert.match(els.qs.innerHTML, /<textarea[^>]+data-c="qe"/);
 });
+
+test('edge 14: sarcasm/hyperbole, expanded third-party roles, and bare feature lists', () => {
+  load('Sure, build us Facebook for Rs 5,000 by tomorrow.');
+  assert.equal(stated().length, 0);
+  assert.ok(unclear().some((p) => /5,000/.test(p.quote)));
+
+  load('My consultant recommended Shopify. We need a website.');
+  assert.ok(unclear().some((p) => p.quote === 'Shopify'));
+  assert.ok(stated().some((p) => p.quote === 'website'));
+
+  load('We need a website with booking and newsletter.');
+  const q = stated().map((p) => p.quote);
+  assert.ok(q.includes('booking'));
+  assert.ok(q.includes('newsletter'));
+});

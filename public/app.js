@@ -130,6 +130,11 @@ const fresh = (t) => ({
   rel: null,
   n: 0,
 });
+/**
+ * Normalises quotes, casing, and whitespace while mapping back to original indices.
+ * @param {string} s - Source string.
+ * @returns {{ o: string, m: number[] }} Normalised text and index map.
+ */
 function norm(s) {
   let o = "",
     m = [],
@@ -149,6 +154,11 @@ function norm(s) {
   }
   return { o, m };
 }
+/**
+ * Locates `q` inside `S.t` after normalisation.
+ * @param {string} q - Candidate quote.
+ * @returns {[number, number] | null} Character range in `S.t` or `null`.
+ */
 function find(q) {
   const a = norm(S.t),
     b = norm(q.trim()).o;
@@ -156,6 +166,11 @@ function find(q) {
   const i = a.o.indexOf(b);
   return i < 0 ? null : [a.m[i], a.m[i + b.length - 1] + 1];
 }
+/**
+ * Returns the sentence `[start, end)` bounds enclosing offset `p` in `S.t`.
+ * @param {number} p - Character offset in `S.t`.
+ * @returns {[number, number]} Sentence bounds.
+ */
 function sent(p) {
   const re = /[^.!?\n]+[.!?]*/g;
   let m;
@@ -165,6 +180,12 @@ function sent(p) {
   }
   return [0, S.t.length];
 }
+/**
+ * Checks surrounding context for negation, hedges, conditions, past/third-party references, or sarcasm.
+ * @param {[number, number]} r - Character span `[start, end)` of a candidate quote.
+ * @param {string} slot - Decision slot ID.
+ * @returns {[string, string] | null} `[reason, matchedText]` if demoted/excluded, otherwise `null`.
+ */
 function cues(r, slot) {
   const [s, e] = sent(r[0]),
     f = S.t.slice(s, e);
@@ -175,6 +196,12 @@ function cues(r, slot) {
     ))
   )
     return ["instruction-like text", m[0].trim()];
+  if (
+    (m = f.match(
+      /^\s*(?:sure|yeah right|oh sure)[,!]\s+|\bbuild\s+(?:us|me)\s+(?:the\s+next\s+)?(?:facebook|amazon|google|uber|netflix|instagram)\b/i,
+    ))
+  )
+    return ["sarcasm / hyperbole", m[0].trim()];
   if (
     slot === "deadline" &&
     (m = f.match(/\b(?:proposal|quote|quotation|estimate|meeting|call)\b/i))
@@ -191,7 +218,7 @@ function cues(r, slot) {
     if ((m = b.match(/\b(no|not|never|without|skip)\b|n['\u2019]t\b/i)))
       return ["unclear negation", m[0]];
   }
-  if ((m = b.match(/\b(?:co-?founder|founder|colleague|friend|developer|agency)s?\b[^.;]{0,30}\b(?:suggest|recommend|propos|said|told|mention|prefer|think|thought|use[sd]?|built)\w*/i)))
+  if ((m = b.match(/\b(?:co-?founder|founder|colleague|friend|developer|agency|partner|consultant|advisor|investor|mentor)s?\b[^.;]{0,30}\b(?:suggest|recommend|propos|said|told|mention|prefer|think|thought|use[sd]?|built)\w*/i)))
     return ["third party", m[0].slice(0, 40)];
   const re =
     /;|\sbut\s|\showever\s|\salthough\s|\sthough\s|,(?=\s*(?:maybe|perhaps|possibly|probably|if|unless|otherwise|later)\b)/gi;
@@ -227,7 +254,7 @@ function cues(r, slot) {
     return ["past project", m[0]];
   if (
     (m = g.match(
-      /\b(?:my|our)\s+(?:friend|cousin|brother|competitor|boss)\b|\bcompetitors?\b|\bsomeone else\b/i,
+      /\b(?:my|our)\s+(?:friend|cousin|brother|competitor|boss|partner|advisor|consultant)\b|\bcompetitors?\b|\bsomeone else\b/i,
     ))
   )
     return ["third party", m[0]];
@@ -238,6 +265,12 @@ const dedupNote = (n) =>
   n
     ? " " + n + " suggested point" + (n === 1 ? " matched an existing item and was" : "s matched existing items and were") + " not added."
     : "";
+/**
+ * Verifies a candidate point against `S.t`, applies cue checks, and adds it as Proposed.
+ * @param {object} c - Candidate point from rules or AI.
+ * @param {{ notFound: number, deduped: number }} [sx] - Optional outcome counters.
+ * @returns {object | null} Created point or `null` if dropped/deduplicated.
+ */
 function mk(c, sx) {
   let r = null;
   if (c.at != null && S.t.substr(c.at, c.quote.length) === c.quote)
@@ -310,6 +343,11 @@ function mk(c, sx) {
   S.pts.push(p);
   return p;
 }
+/**
+ * Scans request text with ordered regex passes to extract non-overlapping candidate points.
+ * @param {string} t - Raw request text.
+ * @returns {Array<object>} Candidate point objects ready for `mk()`.
+ */
 function scan(t) {
   const R = [],
     u = [];
@@ -478,6 +516,12 @@ function scan(t) {
   );
   add(
     /\ban?\s+(?:[a-z]+\s)?(?:contact form|form|login|sign[- ]?up|search|booking|payment|checkout|blog|gallery|newsletter|cart|chat)\b(?!\s+(?:app|website|site|system|platform))/gi,
+    "STATED",
+    "features",
+    "feat",
+  );
+  add(
+    /(?<=\b(?:with|need|want|include|add|has|have|for|and|or|,)\s+)\b(?:contact form|booking|checkout|newsletter)\b(?!\s+(?:app|website|site|system|platform|page))/gi,
     "STATED",
     "features",
     "feat",
@@ -855,6 +899,10 @@ const lst = (a) =>
   a.length > 1
     ? a.slice(0, -1).join(", ") + " and " + a[a.length - 1]
     : a[0] || "";
+/**
+ * Builds the plain-text draft brief from accepted points and unresolved slots.
+ * @returns {string} Formatted draft brief.
+ */
 function brief() {
   const L = [
     "DRAFT FOR YOUR REVIEW. Not a contract or legal advice.",
@@ -903,6 +951,10 @@ function brief() {
   });
   return L.join("\n");
 }
+/**
+ * Builds the editable deliverables checklist from accepted scope, feature, and content points.
+ * @returns {string} Formatted deliverables checklist.
+ */
 function checklist() {
   const ok = (s) =>
       live(s).filter((p) => p.state === "accepted" && p.label === "STATED"),
@@ -925,6 +977,10 @@ function checklist() {
   L.push("", "STATED = in the client\u2019s words, not client-approved.");
   return L.join("\n");
 }
+/**
+ * Generates prioritized open questions for missing or unclear decision slots.
+ * @returns {Array<{ k: string, pri: number, tx: string }>} Sorted question objects.
+ */
 function qs() {
   let c = 0;
   const o = [];
@@ -1107,6 +1163,7 @@ async function aiGo(ack) {
     const w = {
       ai_unconfigured: "not configured",
       rate_limited: "rate limit reached",
+      spending_cap_reached: "daily AI spending cap reached",
       timeout: "timed out",
       bad_output: "unusable output",
       invalid_model: "invalid model ID \u2014 check ANTHROPIC_MODEL",
