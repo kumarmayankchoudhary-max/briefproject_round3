@@ -181,4 +181,13 @@ test('spending cap: AI_DAILY_LIMIT and AI_MAX_TOKENS enforce programmatic budget
   assert.equal(r3.code, 429);
   assert.equal(r3.body.error, 'spending_cap_reached');
   assert.equal(f.calls.length, 1);
+
+  const f2 = mkFetch(modelReply({ points: [] }));
+  const hOrder = makeHandler({ fetchImpl: f2, env: { ...ENV, AI_RATE_LIMIT: '1', AI_DAILY_LIMIT: '2' } });
+  assert.equal((await call(hOrder, { headers: { 'x-forwarded-for': '10.0.0.1' } })).code, 200);
+  const blocked = await call(hOrder, { headers: { 'x-forwarded-for': '10.0.0.1' } });
+  assert.equal(blocked.code, 429);
+  assert.equal(blocked.body.error, 'rate_limited');
+  assert.equal((await call(hOrder, { headers: { 'x-forwarded-for': '10.0.0.2' } })).code, 200);
+  assert.equal(f2.calls.length, 2);
 });

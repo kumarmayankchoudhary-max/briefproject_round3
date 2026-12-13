@@ -31,8 +31,9 @@ function makeHandler({ fetchImpl = globalThis.fetch, env = process.env, limiter,
     if (!text.trim()) return send(res, 400, { error: 'empty' });
     if (text.length > MAX_CHARS) return send(res, 400, { error: 'too_long', max: MAX_CHARS });
     if (SENSITIVE.test(text) && body.acknowledged !== true) return send(res, 422, { error: 'sensitive_data' });
-    if (!(dailyMax > 0) || !(await dailyLim.hit('__global_daily__')).ok) return send(res, 429, { error: 'spending_cap_reached', fallback: true });
+    if (!(dailyMax > 0)) return send(res, 429, { error: 'spending_cap_reached', fallback: true });
     if (!(await lim.hit(clientIp(req))).ok) return send(res, 429, { error: 'rate_limited', fallback: true });
+    if (!(await dailyLim.hit('__global_daily__')).ok) return send(res, 429, { error: 'spending_cap_reached', fallback: true });
     try {
       const out = await propose(text, { fetchImpl, key, model: env.ANTHROPIC_MODEL || 'claude-haiku-5-5', timeoutMs: Number(env.AI_TIMEOUT_MS) || 10000, maxTokens: env.AI_MAX_TOKENS });
       return send(res, 200, { points: out.points, dropped: out.dropped, invalid: out.invalid, model: env.ANTHROPIC_MODEL || 'claude-haiku-5-5' });

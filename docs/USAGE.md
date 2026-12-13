@@ -18,7 +18,7 @@ Nothing is stored. Rules-only mode sends nothing off your device. Every brief is
 ## 2. Run it locally
 Requires Node 18 or newer. There is no `npm install` step and no runtime dependency.
 ```bash
-git clone https://github.com/kumarmayankchoudhary-max/briefready.git && cd briefready
+git clone https://github.com/kumarmayankchoudhary-max/briefproject_round3.git && cd briefproject_round3
 npm start        # static site at http://localhost:3000, rules-only mode
 npm run dev      # Vercel dev server: also serves /api/propose, needed to try AI mode
 ```

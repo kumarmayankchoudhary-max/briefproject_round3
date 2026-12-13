@@ -30,10 +30,11 @@ node eval/run.js --set spot
 npm run eval:json    # writes eval/results.json
 ```
 
-## Round 3 re-run (34 requests, rules only)
-Earlier tables above are the Round 2 submission snapshot. Current `npm run eval` output: false-STATED 1/104 (1%), stated recall 96/112 (85.7%), unclear recall 42/42 (100%), P1 gap recall 95/97 (97.9%).
+## Round 3 re-run (38 requests, rules only)
+Earlier tables above are the Round 2 submission snapshot (32 requests). Current `npm run eval` output across **38 requests** (`S01`–`S15`, `R01`–`R20`, `H01`–`H03`): false-STATED `1/117 (0.9%)`, stated recall `108/122 (88.5%)`, unclear recall `44/44 (100%)`, P1 gap recall `107/109 (98.2%)`, rules quote verification `166/166 (100%)`.
 
-- **R13 change:** a third-party cue (co-founder, founder, colleague, friend, developer, agency followed by a suggesting verb, within the 40-character window before the quote) now makes such a point UNCLEAR. R13 informed this change, so it is no longer a held-out case.
+- **Added in v0.4.1 (`R18`–`R20`, `H03`):** `R18` (sarcasm/hyperbole cue), `R19` (bare feature list: `booking`, `newsletter`), `R20` (explicit exclusion + deliverables), and `H03` (third-party `consultant` cue).
+- **R13 change:** a third-party cue (co-founder, founder, colleague, friend, developer, agency, partner, consultant, advisor, investor, mentor followed by a suggesting verb, within the 40-character window before the quote) now makes such a point UNCLEAR. R13 informed this change, so it is no longer a held-out case.
 - **Held-out for that class:** `H01` and `H02` were written for the same failure class after the cue existed. They test the class, not unseen generalisation.
 - **H02 label corrected after review:** the first H02 label omitted "website" to scope, although the client wrote "We need a website". The eval flagged it as false-STATED; a reviewer confirmed the label was wrong and `{"q": "website", "slot": "scope"}` was added. The correction was made after seeing the output, so a second labeller should still audit H01 and H02.
 - **R16 (Hinglish):** still a known limitation. No rule was added.

@@ -417,9 +417,10 @@ function scan(t) {
     "content",
     "resp",
   );
-  // Currency requires word boundary before rs/inr/usd so "doctors 2" never matches "rs 2".
+  // Currency requires word boundary before rs/inr/usd so "doctors 2" never matches "rs 2",
+  // and separators [,.] must be followed by digits so a trailing full stop is never included.
   add(
-    /(?:\b(?:rs\.?|inr|usd)\s*|[\u20B9$\u20AC]\s?)\d[\d,.]*\s?(?:k|lakhs?|lacs?)?\b|\b\d[\d,.]*\s?(?:rupees|dollars|usd|inr)\b/gi,
+    /(?:\b(?:rs\.?|inr|usd)\s*|[\u20B9$\u20AC]\s?)\d+(?:[,.]\d+)*(?:\s?(?:k|lakhs?|lacs?)\b)?|\b\d+(?:[,.]\d+)*\s?(?:rupees|dollars|usd|inr)\b/gi,
     "STATED",
     "budget",
     "item",

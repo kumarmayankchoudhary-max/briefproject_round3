@@ -326,4 +326,8 @@ test('edge 14: sarcasm/hyperbole, expanded third-party roles, and bare feature l
   const q = stated().map((p) => p.quote);
   assert.ok(q.includes('booking'));
   assert.ok(q.includes('newsletter'));
+
+  load('Our budget is Rs 25,000. We need a website. Max $500.');
+  const bq = stated().filter((p) => p.slot === 'budget').map((p) => p.quote);
+  assert.deepEqual(bq, ['Rs 25,000', '$500']);
 });
