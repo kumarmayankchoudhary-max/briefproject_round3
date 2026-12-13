@@ -1,6 +1,6 @@
 # BriefReady
 
-**Live demo:** https://briefready-five-delta.vercel.app — **One pasted client request in. An honest, editable brief out.**
+**Live demo:** https://briefprojectround3.vercel.app — **One pasted client request in. An honest, editable brief out.**
 
 ## What is in this release (v0.4.1, Round 3)
 - **Client-reply loop:** paste the client's answers; new points are checked like the originals, start Proposed, and a "what changed" panel shows slots that moved.
@@ -11,7 +11,7 @@
 **New here?** Read [docs/USAGE.md](docs/USAGE.md) for how to use, run, test, evaluate and change this repo.
 
 ## What it does / Try it
-1. Open https://briefready-five-delta.vercel.app (or run `npm start` locally at `http://localhost:3000`).
+1. Open https://briefprojectround3.vercel.app (or run `npm start` locally at `http://localhost:3000`).
 2. Click **Load example** (or paste any messy client email/chat) and press **Review request**.
 3. Inspect every extracted point alongside its exact quote, accept or edit what belongs, and copy the checklist, draft brief, or P1 client questions.
 4. Default mode runs 100% in your browser with zero uploads; optional AI mode (when `ANTHROPIC_API_KEY` is set) routes through the same quote-verification trust gate.
